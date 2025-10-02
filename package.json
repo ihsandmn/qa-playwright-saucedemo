@@ -1,0 +1,18 @@
+{
+	"dependencies": {
+		"playwright": "^1.55.1"
+	},
+	"scripts": {
+		"allure:generate": "npx allure generate allure-results -o allure-report --clean",
+		"allure:open": "allure open allure-report",
+		"allure:open:auto": "allure serve allure-results --port 4040",
+		"allure:open:browser": "allure serve allure-results --port 4040"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.2.4",
+		"@faker-js/faker": "^10.0.0",
+		"@playwright/test": "^1.55.1",
+		"@types/node": "^24.6.1",
+		"allure-playwright": "^3.4.1"
+	}
+}
