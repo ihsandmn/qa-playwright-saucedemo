@@ -1,25 +1,23 @@
-import data from "../../utils/data/data";
+import { testData } from "../../utils/data/testData";
 import type { Page } from "@playwright/test";
 import { LoginPage } from "./key_login";
+import { base } from "../../utils/data/general";
+import { expect } from "@playwright/test";
 
 export const setupAdminLogin = async (page: Page): Promise<LoginPage> => {
-	console.log("Starting Admin Login setup...");
+	console.log("Starting user login setup...");
 	const loginPage = new LoginPage(page);
 
 	await loginPage.gotoLoginPage();
-	console.log("Logging in as admin...");
+	console.log("Logging in as user...");
 
-	await loginPage.loginWithCredentialsAdmin(
-		data.LoginData.validDataUser1.userName,
-		data.LoginData.validDataUser1.password,
+	await loginPage.fillUsername(testData.loginData.validDataUser1.userName);
+	await loginPage.fillPassword(testData.loginData.validDataUser1.password);
+	await loginPage.clickLoginButton();
+
+	await expect(page).toHaveURL(
+		(url: URL) => url.pathname === base.general.urlPatterns.inventoryPage,
 	);
-	return loginPage;
-};
-
-export const setupLoginTests = async (page: Page): Promise<LoginPage> => {
-	console.log("Starting Login Tests setup...");
-	const loginPage = new LoginPage(page);
-
-	await loginPage.gotoLoginPage();
+	console.log("User logged in successfully");
 	return loginPage;
 };

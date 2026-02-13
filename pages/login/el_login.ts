@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import data from "../../utils/data/data";
+import { alertMessages } from "../../utils/data/messages";
 
 export class LoginElements {
 	readonly headerPage: Locator;
@@ -18,22 +18,25 @@ export class LoginElements {
 		this.footerPage = page.locator(".login_credentials_wrap-inner");
 	}
 
-	// Validation for error message
+	// Each error message is filtered by the text of the error message
 	getUsernameError() {
 		return this.errorMessage.filter({
-			hasText: data.LoginData.errorMessage.blankUsername,
+			hasText: alertMessages.loginPage.blankUsername,
 		});
 	}
-
 	getPasswordError() {
 		return this.errorMessage.filter({
-			hasText: data.LoginData.errorMessage.blankPassword,
+			hasText: alertMessages.loginPage.blankPassword,
 		});
 	}
-
 	getInvalidCredentialsError() {
 		return this.errorMessage.filter({
-			hasText: data.LoginData.errorMessage.invalidCredentials,
+			hasText: alertMessages.loginPage.invalidCredentials,
+		});
+	}
+	getLockedOutUserError() {
+		return this.errorMessage.filter({
+			hasText: alertMessages.loginPage.lockedOutUser,
 		});
 	}
 }

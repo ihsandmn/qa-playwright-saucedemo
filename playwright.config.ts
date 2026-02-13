@@ -1,27 +1,21 @@
 import { defineConfig, devices } from "playwright/test";
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
 // Environment URLs
-const ENV = process.env.ENV || "production";
+const ENV = process.env.ENV || "development";
 const envUrls = {
-	production: "https://www.saucedemo.com/",
+	development: "https://www.saucedemo.com",
 };
 const baseURL = envUrls[ENV as keyof typeof envUrls];
 console.log(`Running tests in ${ENV} environment at ${baseURL}`);
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
 	testDir: "./tests",
-	timeout: 120000, // Meningkatkan timeout global dari 60s ke 120s
+	timeout: 120000, // Increase global timeout from 60s to 120s
 	expect: {
-		timeout: 10000, // Meningkatkan expect timeout dari 5s ke 10s
+		timeout: 10000, // Increase expect timeout from 5s to 10s
 	},
 	/* Run tests in files in parallel */
 	fullyParallel: true,
@@ -76,13 +70,14 @@ export default defineConfig({
 		baseURL,
 		/* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
 		trace: "on-first-retry",
-		// Screenshot pada setiap test
+		// Screenshot only on failure
 		screenshot: "only-on-failure",
-		// Video pada setiap test
+		// Video only on failure
 		video: "retain-on-failure",
-		navigationTimeout: 90000, // Menambah timeout untuk navigasi dari 60s ke 90s
-		actionTimeout: 60000, // Menambah timeout untuk actions dari 30s ke 60s
+		navigationTimeout: 90000, // Increase navigation timeout from 60s to 90s
+		actionTimeout: 60000, // Increase action timeout from 30s to 60s
 	},
+
 	/* Configure projects for major browsers */
 	projects: [
 		{
@@ -94,7 +89,7 @@ export default defineConfig({
 				screenshot: "on",
 				trace: "retain-on-failure",
 				launchOptions: {
-					slowMo: 1000, // Memperlambat eksekusi untuk debugging
+					slowMo: 1000, // Slow down execution for debugging
 				},
 			},
 		},

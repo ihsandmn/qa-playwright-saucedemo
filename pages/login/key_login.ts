@@ -1,6 +1,6 @@
 import { BasePage } from "../../fixtures/basePage";
 import { waitTime } from "../../utils/lib/constants";
-import data from "../../utils/data/data";
+import { base } from "../../utils/data/general";
 import type { Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { LoginElements } from "./el_login";
@@ -14,10 +14,14 @@ export class LoginPage extends BasePage {
 
 	async gotoLoginPage() {
 		let retryCount = 0;
-		const maxRetries = data.LoginData.retryConfig.maxRetries;
+		const maxRetries = base.general.retryConfig.maxRetries;
 		while (retryCount < maxRetries) {
 			try {
-				await this.page.goto("/");
+				console.log(
+					"Going to login page: ",
+					base.general.urlPatterns.loginPage,
+				);
+				await this.page.goto(base.general.urlPatterns.loginPage);
 				await this.elements.userName.waitFor({
 					state: "visible",
 					timeout: waitTime.MEDIUM,
@@ -34,13 +38,13 @@ export class LoginPage extends BasePage {
 			} catch (_error) {
 				retryCount++;
 				console.log(
-					data.LoginData.retryConfig.messages.retryLoading
+					base.general.retryConfig.messages.retryLoading
 						.replace("{count}", retryCount.toString())
 						.replace("{max}", maxRetries.toString()),
 				);
 				if (retryCount === maxRetries) {
 					throw new Error(
-						data.LoginData.retryConfig.messages.failedRedirect.replace(
+						base.general.retryConfig.messages.failedRedirect.replace(
 							"{max}",
 							maxRetries.toString(),
 						),
@@ -51,113 +55,78 @@ export class LoginPage extends BasePage {
 		}
 	}
 
-	async fillLoginForm(userName: string, password: string) {
+	async fillUsername(userName: string) {
 		await this.elements.userName.waitFor({
 			state: "visible",
 			timeout: waitTime.MEDIUM,
 		});
+		await this.elements.userName.fill(userName);
+		console.log("Username filled with value: ", userName);
+	}
+
+	async fillPassword(password: string) {
 		await this.elements.password.waitFor({
 			state: "visible",
 			timeout: waitTime.MEDIUM,
 		});
+		await this.elements.password.fill(password);
+		console.log("Password filled with value: ", password);
+	}
+
+	async clickLoginButton() {
 		await this.elements.loginButton.waitFor({
 			state: "visible",
 			timeout: waitTime.MEDIUM,
 		});
-		await this.elements.userName.fill(userName);
-		await this.elements.password.fill(password);
 		await this.elements.loginButton.click();
 	}
 
-	async verifyEmptyFieldValidation(fieldname: "user-name" | "password") {
-		if (fieldname === "user-name") {
-			await expect(this.elements.getUsernameError()).toBeVisible();
-		} else if (fieldname === "password") {
-			await expect(this.elements.getPasswordError()).toBeVisible();
+	async emptyFieldValidation(type: "user-name" | "password" | "both") {
+		if (type === "user-name") {
+			await expect(
+				this.elements.getUsernameError(),
+				"Username error message should be visible",
+			).toBeVisible();
+		} else if (type === "password") {
+			await expect(
+				this.elements.getPasswordError(),
+				"Password error message should be visible",
+			).toBeVisible();
+		} else if (type === "both") {
+			await expect(
+				this.elements.getUsernameError(),
+				"Username error message should be visible",
+			).toBeVisible();
 		}
 	}
-	async fillAndValidateEmptyField(
-		fieldname: "user-name" | "password",
-		userName: string,
-		password: string,
-	) {
-		// Mengisi form dengan nilai yang sesuai berdasarkan field yang diuji
-		// Jika fieldname adalah username, maka username kosong
-		// Jika fieldname adalah password, maka password kosong
-		const emptyUserName = fieldname === "user-name" ? "" : userName;
-		const emptyPassword = fieldname === "password" ? "" : password;
-		await this.fillLoginForm(emptyUserName, emptyPassword);
-		await this.verifyEmptyFieldValidation(fieldname);
-	}
-	async handleEmptyFieldValidation(fieldname: "user-name" | "password") {
-		await this.verifyEmptyFieldValidation(fieldname);
-		await expect(this.page).toHaveURL(
-			new RegExp(data.LoginData.urlPatterns.loginPage),
-			{ timeout: waitTime.MEDIUM },
-		);
-		return true;
-	}
-	async loginWithCredentialsAdmin(
-		userName: string,
-		password: string,
-		isNegativeTest = false,
-	) {
-		await this.elements.userName.waitFor({
-			state: "visible",
-			timeout: waitTime.MEDIUM,
-		});
-		await this.elements.password.waitFor({
-			state: "visible",
-			timeout: waitTime.MEDIUM,
-		});
-		await this.elements.loginButton.waitFor({
-			state: "visible",
-			timeout: waitTime.MEDIUM,
-		});
-		await this.elements.userName.fill(userName);
-		await this.elements.password.fill(password);
-		await this.elements.loginButton.click();
-		if (!isNegativeTest) {
-			let retryCount = 0;
-			const maxRetries = data.LoginData.retryConfig.maxRetries;
-			while (retryCount < maxRetries) {
-				try {
-					await expect(this.page).toHaveURL(
-						new RegExp(data.LoginData.urlPatterns.loginPage),
-						{ timeout: waitTime.MEDIUM },
-					);
-					break;
-				} catch (_error) {
-					retryCount++;
-					if (retryCount === maxRetries) {
-						throw new Error(
-							data.LoginData.retryConfig.messages.failedRedirect.replace(
-								"{max}",
-								maxRetries.toString(),
-							),
-						);
-					}
-					console.log(
-						data.LoginData.retryConfig.messages.failedLogin.replace(
-							"{count}",
-							retryCount.toString(),
-						),
-					);
-					await this.page.waitForTimeout(waitTime.MEDIUM);
-				}
-			}
-		}
-	}
-	async getErrorMessage(
-		errorType: "username" | "password" | "invalidCredentials",
-	) {
-		switch (errorType) {
-			case "username":
-				return this.elements.getUsernameError();
+
+	async invalidFieldDataValidation(type: "user-name" | "password" | "both") {
+		switch (type) {
+			case "user-name":
+				await expect(
+					this.elements.getInvalidCredentialsError(),
+					"Invalid credentials error message should be visible",
+				).toBeVisible();
+				break;
 			case "password":
-				return this.elements.getPasswordError();
-			case "invalidCredentials":
-				return this.elements.getInvalidCredentialsError();
+				await expect(
+					this.elements.getInvalidCredentialsError(),
+					"Invalid credentials error message should be visible",
+				).toBeVisible();
+				break;
+			case "both":
+				await expect(
+					this.elements.getInvalidCredentialsError(),
+					"Invalid credentials error message should be visible",
+				).toBeVisible();
+				break;
 		}
+	}
+
+	async lockedOutUserValidation() {
+		await expect(
+			this.elements.getLockedOutUserError(),
+			"Locked out user error message should be visible",
+		).toBeVisible();
 	}
 }
